@@ -1,0 +1,30 @@
+tasks:
+  - name: Setup Android SDK
+    before: |
+      sudo apt-get update -qq
+      sudo apt-get install -yqq openjdk-17-jdk
+      
+      # Download and install Android SDK
+      wget -q https://dl.google.com/android/repository/commandlinetools-linux-8512546_latest.zip -O commandlinetools.zip
+      unzip -q commandlinetools.zip -d android-sdk
+      rm commandlinetools.zip
+      
+      # Set environment variables
+      export ANDROID_HOME=$PWD/android-sdk
+      export PATH=$PATH:$ANDROID_HOME/cmdline-tools/bin:$ANDROID_HOME/platform-tools
+      
+      # Accept licenses and install required packages
+      yes | sdkmanager --licenses >/dev/null
+      sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      
+      echo "Android SDK setup complete."
+    init: |
+      # Sync the project
+      ./gradlew --no-daemon assembleDebug
+
+ports:
+  # Ports to open for VNC (for emulator, advanced)
+  - port: 6080
+    onOpen: open-preview
+  - port: 5900
+    onOpen: ignore
